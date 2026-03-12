@@ -3,10 +3,18 @@
 
 """Shared utilities for GPU Memory Service."""
 
+import logging
 import os
 import tempfile
+from typing import NoReturn
 
-import pynvml
+logger = logging.getLogger(__name__)
+
+
+def fail(message: str, *args, exc_info=None) -> NoReturn:
+    logger.critical(message, *args, exc_info=exc_info)
+    logging.shutdown()
+    os._exit(1)
 
 
 def get_socket_path(device: int) -> str:
@@ -21,6 +29,8 @@ def get_socket_path(device: int) -> str:
     Returns:
         Socket path (e.g., "<tempdir>/gms_GPU-12345678-1234-1234-1234-123456789abc.sock").
     """
+    import pynvml
+
     pynvml.nvmlInit()
     try:
         handle = pynvml.nvmlDeviceGetHandleByIndex(device)
