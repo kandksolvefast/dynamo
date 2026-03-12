@@ -17,8 +17,8 @@ def fail(message: str, *args, exc_info=None) -> NoReturn:
     os._exit(1)
 
 
-def get_socket_path(device: int) -> str:
-    """Get GMS socket path for the given CUDA device.
+def get_socket_path(device: int, scope: str = "weights") -> str:
+    """Get GMS socket path for the given CUDA device and scope.
 
     The socket path is based on GPU UUID, making it stable across different
     CUDA_VISIBLE_DEVICES configurations.
@@ -27,7 +27,8 @@ def get_socket_path(device: int) -> str:
         device: CUDA device index.
 
     Returns:
-        Socket path (e.g., "<tempdir>/gms_GPU-12345678-1234-1234-1234-123456789abc.sock").
+        Socket path
+        (e.g., "<tempdir>/gms_GPU-12345678-1234-1234-1234-123456789abc_weights.sock").
     """
     import pynvml
 
@@ -37,4 +38,4 @@ def get_socket_path(device: int) -> str:
         uuid = pynvml.nvmlDeviceGetUUID(handle)
     finally:
         pynvml.nvmlShutdown()
-    return os.path.join(tempfile.gettempdir(), f"gms_{uuid}.sock")
+    return os.path.join(tempfile.gettempdir(), f"gms_{uuid}_{scope}.sock")
